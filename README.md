@@ -11,7 +11,7 @@
 
 A custom, battery-powered BLE MIDI adapter with a bespoke PCB and 3D-printed enclosure. Bridges a USB MIDI keyboard to a Mac over Bluetooth LE, eliminating the cable between instrument and computer.
 
-[**View project page →**](https://nikhilsudhir.github.io/projects/midi2BT.html)
+[**View project page →**](https://nikhilsudhir.github.io/projects/midi2BLE.html)
 
 </div>
 
@@ -98,6 +98,6 @@ A custom, battery-powered BLE MIDI adapter with a bespoke PCB and 3D-printed enc
 
 <div align="center">
 
-[nikhilsudhir.github.io](https://nikhilsudhir.github.io/projects/midi2BT.html)
+[nikhilsudhir.github.io](https://nikhilsudhir.github.io/projects/midi2BLE.html)
 
 </div>
