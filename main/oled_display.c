@@ -390,9 +390,28 @@ void oled_show_mode_change(void)
     vTaskDelay(pdMS_TO_TICKS(2000));
 }
 
+static volatile bool s_frozen = false;
+
+void oled_show_sleep_and_off(void)
+{
+    s_frozen = true;                    // stop the 1 Hz update task drawing
+    vTaskDelay(pdMS_TO_TICKS(50));      // let any in-flight flush finish
+    if (!s_ok) return;
+    fb_clear();
+    fb_str_center(2, "NO USB POWER");
+    fb_str_center(3, "SLEEPING...");
+    ssd1306_flush();
+    vTaskDelay(pdMS_TO_TICKS(2000));
+    static const uint8_t off_cmds[] = {
+        0xAE,        // Display OFF
+        0xAD, 0x8A,  // Charge pump OFF (SH1106)
+    };
+    ssd1306_send_cmds(off_cmds, sizeof(off_cmds));
+}
+
 void oled_update(void)
 {
-    if (!s_ok) return;
+    if (!s_ok || s_frozen) return;
     fb_clear();
     if (s_mode == MODE_WIRELESS) {
         compose_wireless();

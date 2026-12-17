@@ -218,13 +218,13 @@ The schematic is split across seven sheets:
 
 | IC | Part | Function |
 |---|---|---|
-| U1 | ESP32-S3-WROOM-1 | Main MCU + Wi-Fi/BLE module |
-| U2 | BQ24074RGTT | 1-cell LiPo charger |
-| U3 | TPS62162DSG | 3.3 V synchronous buck regulator |
-| U4 | TLV61047DDC | 5 V boost converter (keyboard VBUS in wireless mode) |
+| U1 | BQ24074RGTT | 1-cell LiPo charger |
+| U2 | TPS62162DSG | 3.3 V synchronous buck regulator |
+| U3 | TLV61047DDC | 5 V boost converter (keyboard VBUS in wireless mode) |
+| U4 | ESP32-S3-WROOM-1 | Main MCU + Wi-Fi/BLE module |
 | U5 | TPS2116DRL | Dual-input power mux (battery vs. USB-C power path) |
 | U6 | TS3USB30EDGSR | USB 2.0 high-speed switch (keyboard data routing) |
-| U7 | PRTR5V0U2X | USB ESD protection |
+| D1, D2 | PRTR5V0U2X | USB ESD protection |
 
 ### PCB
 
@@ -263,4 +263,10 @@ This V1 design prioritizes:
 
 The system uses a manual mode switch and hardware-level USB routing to ensure predictable behavior and robust operation.
 
-**Current status:** Schematic and PCB layout complete. Ready for fabrication review.
+**Current status:** Prototype 1 revision complete and ready to order. DRC is clean, and ERC shows only known benign items. See [`fab/README.md`](fab/README.md) for order settings, assembly notes and bring-up steps.
+
+* `fab/midi2BLE-gerbers.zip`: Gerbers (4 layers, paste, mask, silk, edge) plus Excellon drill files
+* `fab/midi2BLE-BOM-JLCPCB.csv` / `fab/midi2BLE-CPL-JLCPCB.csv`: JLCPCB assembly files
+* `fab/midi2BLE-bom.csv` / `fab/midi2BLE-pos.csv`: KiCad-native BOM and placement
+
+ESP32 GPIO map: IO2 = MODE_SEL (HIGH = wireless), IO4 = BAT_SENSE (2:1 divider), IO5 = VBUS_PGOOD (LOW = USB-C power present), IO8/9/10/35/36 = OLED RES/CS/DC/MOSI/CLK, IO19/20 = USB D−/D+ (to keyboard via TS3USB30E in wireless mode).

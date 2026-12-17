@@ -63,6 +63,29 @@ static void oled_update_task(void *arg)
     }
 }
 
+// ---- Wired-mode power monitor (PASSTHROUGH only) ---------------------------
+// In wired mode the ESP32 is out of the data path. When the USB-C port is not
+// supplying power the board would otherwise run the ESP32 + OLED from the
+// battery for nothing, so after a short grace period it deep-sleeps until USB
+// power returns or the switch is moved to WIRELESS.
+
+#define WIRED_NO_POWER_GRACE_S  5
+
+static void wired_power_task(void *arg)
+{
+    int no_power_s = 0;
+    while (1) {
+        bool usb = mode_manager_usb_power_present();
+        oled_set_usb_connected(usb, "");
+        no_power_s = usb ? 0 : no_power_s + 1;
+        if (no_power_s >= WIRED_NO_POWER_GRACE_S) {
+            oled_show_sleep_and_off();
+            mode_manager_deep_sleep();   // does not return
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
 // ---- Entry point -----------------------------------------------------------
 
 void app_main(void)
@@ -119,7 +142,9 @@ void app_main(void)
     } else {
         // PASSTHROUGH — neither BLE nor USB host is started.
         // The hardware routes the MIDI signal directly; the ESP32-S3 only
-        // manages the display and battery monitor.
+        // manages the display and battery monitor, and deep-sleeps when the
+        // USB-C port is not powered (see wired_power_task).
         ESP_LOGI(TAG, "Starting in PASSTHROUGH (wired) mode");
+        xTaskCreate(wired_power_task, "wired_pwr", 3072, NULL, OLED_TASK_PRIORITY, NULL);
     }
 }

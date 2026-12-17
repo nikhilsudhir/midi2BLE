@@ -1050,12 +1050,6 @@
 		(uuid "05c9d715-c023-46bc-8fe4-1b6d8710cb27")
 	)
 	(junction
-		(at 156.21 83.82)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ea82bcf0-2e21-4bf0-ba09-3a3ad1e2dec0")
-	)
-	(junction
 		(at 168.91 92.71)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1090,26 +1084,6 @@
 			(type default)
 		)
 		(uuid "09fe401c-ba26-4ef1-8e45-6d5e03f9acd9")
-	)
-	(wire
-		(pts
-			(xy 156.21 86.36) (xy 156.21 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0a3ec751-ce4b-46f9-8037-6eb067da0d0e")
-	)
-	(wire
-		(pts
-			(xy 154.94 83.82) (xy 156.21 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0c08082b-b753-41f3-b8ef-ce5960939583")
 	)
 	(wire
 		(pts
@@ -1243,16 +1217,6 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 86.36) (xy 156.21 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9b9d8572-2951-4aef-bd09-01e408ecbe20")
-	)
-	(wire
-		(pts
 			(xy 114.3 57.15) (xy 121.92 57.15)
 		)
 		(stroke
@@ -1303,16 +1267,6 @@
 	)
 	(wire
 		(pts
-			(xy 156.21 83.82) (xy 158.75 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ec29c7d2-3393-4333-a359-9ca2183f688e")
-	)
-	(wire
-		(pts
 			(xy 168.91 92.71) (xy 168.91 96.52)
 		)
 		(stroke
@@ -1321,7 +1275,7 @@
 		)
 		(uuid "fe49d18f-ebce-4bf0-8592-ed21122b960f")
 	)
-	(hierarchical_label "USB_ESP-"
+	(hierarchical_label "USB_UP-"
 		(shape passive)
 		(at 182.88 78.74 0)
 		(effects
@@ -1409,7 +1363,7 @@
 		)
 		(uuid "9880cd19-3fd8-494f-afba-7b964cf2fe08")
 	)
-	(hierarchical_label "USB_UP+"
+	(hierarchical_label "USB_ESP+"
 		(shape passive)
 		(at 182.88 83.82 0)
 		(effects
@@ -1444,7 +1398,7 @@
 	)
 	(hierarchical_label "MODE_SEL"
 		(shape passive)
-		(at 154.94 83.82 180)
+		(at 154.94 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1453,7 +1407,7 @@
 		)
 		(uuid "b4424d11-46fa-4699-a0f8-c5d16ffba942")
 	)
-	(hierarchical_label "USB_UP-"
+	(hierarchical_label "USB_ESP-"
 		(shape passive)
 		(at 182.88 86.36 0)
 		(effects
@@ -1486,7 +1440,7 @@
 		)
 		(uuid "d4e53062-6d04-4220-a851-6b81898c8f68")
 	)
-	(hierarchical_label "USB_ESP+"
+	(hierarchical_label "USB_UP+"
 		(shape passive)
 		(at 182.88 76.2 0)
 		(effects
@@ -1869,5 +1823,36 @@
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 154.94 86.36) (xy 158.75 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "414cdc19-54bc-4e0a-b020-4edd01a61580")
+	)
+	(hierarchical_label "GND"
+		(shape passive)
+		(at 154.94 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0f16bc8a-ebd3-4bee-b67f-f03de3278ec6")
+	)
+	(wire
+		(pts
+			(xy 154.94 83.82) (xy 158.75 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48a294ff-f030-4a8e-95df-b283eef40741")
 	)
 )

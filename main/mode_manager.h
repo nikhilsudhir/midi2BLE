@@ -1,10 +1,15 @@
 #pragma once
 
+#include <stdbool.h>
 #include "driver/gpio.h"
 
 // Physical pin connected to the mode-select switch.
 // HIGH = WIRELESS (BLE), LOW = PASSTHROUGH (wired).
 #define MODE_GPIO  GPIO_NUM_2
+
+// Charger (BQ24074) PGOOD, open drain with a 10k pull-up (R17) to 3V3.
+// LOW = valid USB-C input power present, HIGH = running from battery.
+#define VBUS_SENSE_GPIO  GPIO_NUM_5
 
 typedef enum {
     MODE_WIRELESS    = 0,
@@ -23,3 +28,15 @@ void mode_manager_init(void);
  * Return the mode determined at boot. Valid after mode_manager_init().
  */
 device_mode_t mode_manager_get(void);
+
+/**
+ * True when the USB-C port is supplying power (charger PGOOD low).
+ * Valid after mode_manager_init().
+ */
+bool mode_manager_usb_power_present(void);
+
+/**
+ * Enter deep sleep. Wakes (full reboot) when USB-C power is connected
+ * or the mode switch is moved to WIRELESS. Does not return.
+ */
+void mode_manager_deep_sleep(void);

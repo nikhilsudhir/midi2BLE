@@ -45,6 +45,13 @@ void oled_set_battery(uint8_t percent);
 void oled_show_mode_change(void);
 
 /**
+ * Show "NO USB POWER / SLEEPING" for ~2 s, then switch the panel off
+ * (display off + charge pump off). Further oled_update() calls are ignored.
+ * Intended to be called just before deep sleep.
+ */
+void oled_show_sleep_and_off(void);
+
+/**
  * Redraw the full screen from current state and push to hardware.
  * Call at ~1 Hz from the OLED update task.
  */

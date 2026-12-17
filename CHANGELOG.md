@@ -6,6 +6,34 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+#### ECAD (prototype 1 revision)
+- Charger part set to BQ24074RGTT throughout (safety timer disabled via TMR to GND)
+- TPS62162 FB tied to GND (per datasheet, for the fixed 3.3 V version)
+- Buck and boost EN/VIN now on the charger output (VSYS) rather than an isolated net
+- TLV61047 boost topology corrected: inductor L2 VSYS→SW, B5819W Schottky D3 SW→BOOST_5V, FB divider R15 309k / R16 100k (about 5.05 V)
+- Boost EN driven by MODE_SEL, so it runs only in wireless mode
+- TPS2116 MODE tied to 3V3 (manual mode), PR1 driven by MODE_SEL; R13/R14 removed
+- TS3USB30E: OE grounded (always enabled), S driven by MODE_SEL; D1/D2 swapped so wireless mode routes the keyboard to the ESP32
+- Battery sense divider R11 220k → 100k (2:1, matches firmware)
+- VSYS bulk capacitor C6 100nF → 10uF (BQ24074 OUT needs 4.7–47 µF)
+- BQ24074 ITERM (pin 15) now floating: default 10 % termination (it was tied to GND, which gave 0 A termination, so charging never ended)
+- ILIM R4 1k → 1.1k (1k was below the 1.1k datasheet minimum); input limit about 1.46 A
+- ISET R3 590 → 887 Ω 1 %: 1.0 A charge (0.25C for 4000 mAh), which reduces charger heating
+- Boost output C4 10uF → 22uF (TI requires 10 µF effective); C5 → 1uF across the diode/GND loop
+- ESP32 EN RC C11 100nF → 1uF (Espressif recommended reset delay)
+
+### Added
+
+#### ECAD
+- USB-power sensing: BQ24074 PGOOD → ESP32 IO5 (net VBUS_PGOOD) with 10k pull-up R17; it no longer goes to the unused TPS62162 PG pin
+
+#### Firmware
+- Wired mode: if the USB-C port is unpowered for 5 s, show "NO USB POWER / SLEEPING", turn the OLED off and deep-sleep. Plugging in USB power or switching to wireless wakes it
+- Mode switch input no longer uses the internal pull-up (the board has a 10k pull-down)
+- PCB rerouted for all of the above; enclosure-facing parts (outline, holes, J1, J2, J4, J6, SW1–SW3, U4) unchanged
+
 ---
 
 ## [1.0.0] — 04/2026
