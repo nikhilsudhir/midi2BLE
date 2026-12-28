@@ -30,6 +30,17 @@ void mode_manager_init(void);
 device_mode_t mode_manager_get(void);
 
 /**
+ * True once the mode switch no longer matches the mode chosen at boot.
+ */
+bool mode_manager_switch_moved(void);
+
+/**
+ * Save the new switch position, show the restart screen and restart into the
+ * new mode. Does not return.
+ */
+void mode_manager_restart(void);
+
+/**
  * True when the USB-C port is supplying power (charger PGOOD low).
  * Valid after mode_manager_init().
  */

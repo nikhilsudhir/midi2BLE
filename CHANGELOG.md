@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+#### Firmware
+- Moving the mode switch now restarts into the new mode by itself (it was only read at startup)
+
 ---
 
 ## [2.1.0] — 12/2026 (prototype 1 order)

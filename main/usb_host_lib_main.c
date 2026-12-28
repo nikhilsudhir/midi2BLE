@@ -86,6 +86,22 @@ static void wired_power_task(void *arg)
     }
 }
 
+// ---- Mode switch monitor (always running) ----------------------------------
+// Moving the switch restarts into the other mode.
+
+#define SWITCH_POLL_MS    50
+#define SWITCH_SETTLE_MS  300
+
+static void switch_task(void *arg)
+{
+    int moved_ms = 0;
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(SWITCH_POLL_MS));
+        moved_ms = mode_manager_switch_moved() ? moved_ms + SWITCH_POLL_MS : 0;
+        if (moved_ms >= SWITCH_SETTLE_MS) mode_manager_restart();
+    }
+}
+
 // ---- Entry point -----------------------------------------------------------
 
 void app_main(void)
@@ -107,6 +123,8 @@ void app_main(void)
     oled_set_mode(mode);
 
     battery_init();
+
+    xTaskCreate(switch_task, "switch", 4096, NULL, OLED_TASK_PRIORITY + 1, NULL);
 
     // Start the 1 Hz OLED update task
     xTaskCreate(oled_update_task, "oled", 3072, NULL, OLED_TASK_PRIORITY, NULL);

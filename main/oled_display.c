@@ -377,25 +377,31 @@ void oled_set_usb_connected(bool c, const char *name)
     }
 }
 
+static volatile bool s_frozen = false;
+
+// Stop the 1 Hz update task drawing and let any in-flight flush finish
+static void freeze(void)
+{
+    if (s_frozen) return;
+    s_frozen = true;
+    vTaskDelay(pdMS_TO_TICKS(50));
+}
+
 void oled_show_mode_change(void)
 {
-    if (!s_ok) {
-        vTaskDelay(pdMS_TO_TICKS(2000));
-        return;
+    freeze();
+    if (s_ok) {
+        fb_clear();
+        fb_str_center(2, "MODE CHANGED");
+        fb_str_center(3, "RESTARTING...");
+        ssd1306_flush();
     }
-    fb_clear();
-    fb_str_center(2, "MODE CHANGED");
-    fb_str_center(3, "RESTARTING...");
-    ssd1306_flush();
     vTaskDelay(pdMS_TO_TICKS(2000));
 }
 
-static volatile bool s_frozen = false;
-
 void oled_show_sleep_and_off(void)
 {
-    s_frozen = true;                    // stop the 1 Hz update task drawing
-    vTaskDelay(pdMS_TO_TICKS(50));      // let any in-flight flush finish
+    freeze();
     if (!s_ok) return;
     fb_clear();
     fb_str_center(2, "NO USB POWER");

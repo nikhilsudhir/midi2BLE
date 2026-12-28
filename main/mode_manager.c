@@ -18,6 +18,11 @@
 
 static device_mode_t s_mode = MODE_WIRELESS;
 
+static device_mode_t read_switch(void)
+{
+    return gpio_get_level(MODE_GPIO) ? MODE_WIRELESS : MODE_PASSTHROUGH;
+}
+
 void mode_manager_init(void)
 {
     // Coming back from deep sleep: release the RTC hold on the wake pins
@@ -36,7 +41,7 @@ void mode_manager_init(void)
     gpio_config(&io_cfg);
 
     // HIGH = WIRELESS, LOW = PASSTHROUGH
-    s_mode = gpio_get_level(MODE_GPIO) ? MODE_WIRELESS : MODE_PASSTHROUGH;
+    s_mode = read_switch();
     ESP_LOGI(TAG, "Mode: %s",
              s_mode == MODE_WIRELESS ? "WIRELESS" : "PASSTHROUGH");
 
@@ -67,6 +72,26 @@ void mode_manager_init(void)
 device_mode_t mode_manager_get(void)
 {
     return s_mode;
+}
+
+bool mode_manager_switch_moved(void)
+{
+    return read_switch() != s_mode;
+}
+
+void mode_manager_restart(void)
+{
+    ESP_LOGW(TAG, "Mode switch moved, restarting");
+    // Save the new mode now so the next boot doesn't restart a second time
+    nvs_handle_t nvs;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_set_u8(nvs, NVS_KEY, (uint8_t)read_switch());
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+    // Blocks ~2 s, which also lets the USB disconnect release any held notes
+    oled_show_mode_change();
+    esp_restart();
 }
 
 bool mode_manager_usb_power_present(void)
