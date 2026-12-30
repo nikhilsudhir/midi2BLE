@@ -22,16 +22,16 @@ stand-ins for the board, battery, screen, plug and keyboard.
 | Item | Assumed | Limit |
 |---|---|---|
 | Battery | 93 x 61 x 6.5 mm | 95 x 62 x 7 mm |
-| OLED module | 35.4 x 33.5 mm (1.3 inch) | 36 x 34 mm |
+| OLED module | Keyestudio KS0056 V2.0, 35.5 x 33.6 mm | 36 x 34 mm |
 | USB-B plug body | 16 x 14 x 28 mm | must match closely |
 
 ## Screws
 
-Self-tapping for plastic: 6 x M2.5x10 (base, plug holder), 6 x M2.5x6 (board, screen clamp).
+Self-tapping for plastic: 6 x M2.5x10 (base, plug holder), 7 x M2.5x6 (board, screen clamp).
 
 ## Assembly
 
-1. Shell roof down. Put the screen in its frame, glass to the window, and screw on the clamp.
+1. Shell roof down. Peel the film off the screen. Put it in its frame, glass to the window and pins to the back wall, then screw on the clamp. Keep the clamp off the screen's ribbon.
 2. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x6.
 3. Push the USB-B plug through the front opening, raise the holder around it, slide it forward, screw it.
 4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it.
