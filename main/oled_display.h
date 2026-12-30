@@ -52,6 +52,12 @@ void oled_show_mode_change(void);
 void oled_show_sleep_and_off(void);
 
 /**
+ * Replace the status screen with up to 8 centred lines of text. The normal
+ * status screen does not come back until the next restart.
+ */
+void oled_show_lines(const char *const *lines, int count);
+
+/**
  * Redraw the full screen from current state and push to hardware.
  * Call at ~1 Hz from the OLED update task.
  */

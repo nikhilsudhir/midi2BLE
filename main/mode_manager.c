@@ -1,5 +1,6 @@
 #include "mode_manager.h"
 #include "oled_display.h"
+#include "ota_update.h"
 
 #include "driver/gpio.h"
 #include "nvs_flash.h"
@@ -23,7 +24,7 @@ static device_mode_t read_switch(void)
     return gpio_get_level(MODE_GPIO) ? MODE_WIRELESS : MODE_PASSTHROUGH;
 }
 
-void mode_manager_init(void)
+void mode_manager_gpio_init(void)
 {
     // Coming back from deep sleep: release the RTC hold on the wake pins
     rtc_gpio_deinit(MODE_GPIO);
@@ -39,6 +40,26 @@ void mode_manager_init(void)
         .intr_type         = GPIO_INTR_DISABLE,
     };
     gpio_config(&io_cfg);
+}
+
+bool mode_manager_switch_level(void)
+{
+    return gpio_get_level(MODE_GPIO) != 0;
+}
+
+void mode_manager_save_switch(void)
+{
+    nvs_handle_t nvs;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &nvs) == ESP_OK) {
+        nvs_set_u8(nvs, NVS_KEY, (uint8_t)read_switch());
+        nvs_commit(nvs);
+        nvs_close(nvs);
+    }
+}
+
+void mode_manager_init(void)
+{
+    mode_manager_gpio_init();
 
     // HIGH = WIRELESS, LOW = PASSTHROUGH
     s_mode = read_switch();
@@ -64,6 +85,7 @@ void mode_manager_init(void)
             ESP_LOGW(TAG, "Mode changed (was %d, now %d) — restarting",
                      stored, (uint8_t)s_mode);
             oled_show_mode_change();          // blocks for RESTART_DELAY_MS
+            ota_confirm_firmware();
             esp_restart();
         }
     }
@@ -83,14 +105,10 @@ void mode_manager_restart(void)
 {
     ESP_LOGW(TAG, "Mode switch moved, restarting");
     // Save the new mode now so the next boot doesn't restart a second time
-    nvs_handle_t nvs;
-    if (nvs_open(NVS_NS, NVS_READWRITE, &nvs) == ESP_OK) {
-        nvs_set_u8(nvs, NVS_KEY, (uint8_t)read_switch());
-        nvs_commit(nvs);
-        nvs_close(nvs);
-    }
+    mode_manager_save_switch();
     // Blocks ~2 s, which also lets the USB disconnect release any held notes
     oled_show_mode_change();
+    ota_confirm_firmware();
     esp_restart();
 }
 
@@ -101,6 +119,7 @@ bool mode_manager_usb_power_present(void)
 
 void mode_manager_deep_sleep(void)
 {
+    ota_confirm_firmware();   // waking counts as a restart
     ESP_LOGI(TAG, "Entering deep sleep (wake on USB power or WIRELESS)");
 
     // Wake when the mode switch goes HIGH (WIRELESS) ...

@@ -387,6 +387,15 @@ static void freeze(void)
     vTaskDelay(pdMS_TO_TICKS(50));
 }
 
+void oled_show_lines(const char *const *lines, int count)
+{
+    freeze();
+    if (!s_ok) return;
+    fb_clear();
+    for (int i = 0; i < count && i < SSD1306_PAGES; i++) fb_str_center(i, lines[i]);
+    ssd1306_flush();
+}
+
 void oled_show_mode_change(void)
 {
     freeze();

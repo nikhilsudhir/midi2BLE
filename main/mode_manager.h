@@ -29,6 +29,15 @@ void mode_manager_init(void);
  */
 device_mode_t mode_manager_get(void);
 
+/** Set up the mode switch and USB power inputs. mode_manager_init() calls this. */
+void mode_manager_gpio_init(void);
+
+/** Raw switch position: true = WIRELESS end. */
+bool mode_manager_switch_level(void);
+
+/** Save the current switch position, so the next boot doesn't see it as a change. */
+void mode_manager_save_switch(void);
+
 /**
  * True once the mode switch no longer matches the mode chosen at boot.
  */

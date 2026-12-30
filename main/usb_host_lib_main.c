@@ -8,6 +8,7 @@
 #include "oled_display.h"
 #include "battery.h"
 #include "ble_midi.h"
+#include "ota_update.h"
 
 #define HOST_LIB_TASK_PRIORITY  2
 #define CLASS_TASK_PRIORITY     3
@@ -87,18 +88,34 @@ static void wired_power_task(void *arg)
 }
 
 // ---- Mode switch monitor (always running) ----------------------------------
-// Moving the switch restarts into the other mode.
+// Moving the switch restarts into the other mode. Flipping it quickly
+// UPDATE_FLIPS times restarts into firmware update mode instead.
 
-#define SWITCH_POLL_MS    50
-#define SWITCH_SETTLE_MS  300
+#define SWITCH_POLL_MS    20
+#define SWITCH_SETTLE_MS  700   // no flips for this long ends a series
+#define UPDATE_FLIPS      6
 
 static void switch_task(void *arg)
 {
-    int moved_ms = 0;
+    bool last = mode_manager_switch_level();
+    int flips = 0;
+    int still_ms = 0;
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(SWITCH_POLL_MS));
-        moved_ms = mode_manager_switch_moved() ? moved_ms + SWITCH_POLL_MS : 0;
-        if (moved_ms >= SWITCH_SETTLE_MS) mode_manager_restart();
+        bool now = mode_manager_switch_level();
+        if (now != last) {
+            last = now;
+            // Changes on back-to-back polls are contact bounce
+            if (still_ms >= 2 * SWITCH_POLL_MS) flips++;
+            still_ms = 0;
+            if (flips >= UPDATE_FLIPS) ota_request_restart();
+            continue;
+        }
+        still_ms += SWITCH_POLL_MS;
+        if (still_ms >= SWITCH_SETTLE_MS) {
+            if (mode_manager_switch_moved()) mode_manager_restart();
+            flips = 0;
+        }
     }
 }
 
@@ -117,12 +134,19 @@ void app_main(void)
     // OLED before mode_manager so the "MODE CHANGED" screen can be shown
     oled_init();
 
+    // Update mode replaces the normal firmware until the next restart
+    if (ota_boot_requested()) {
+        mode_manager_gpio_init();
+        ota_run();
+    }
+
     // Read mode GPIO and check for mode change (may restart here)
     mode_manager_init();
     device_mode_t mode = mode_manager_get();
     oled_set_mode(mode);
 
     battery_init();
+    ota_start_health_timer();
 
     xTaskCreate(switch_task, "switch", 4096, NULL, OLED_TASK_PRIORITY + 1, NULL);
 
