@@ -23,6 +23,9 @@ stand-ins for the board, battery, screen, plug and keyboard.
 The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
 Switch symbols are on the back: USB at the end nearest the USB-C port, Bluetooth at the far end.
 
+PLA also works for a prototype. Bend the clips gently, drive the screws slowly, and keep it out of hot cars and
+direct sun, where PLA softens.
+
 ## Measure before printing the real parts
 
 | Item | Assumed | Limit |
@@ -44,7 +47,8 @@ Do not use longer screws for the board: they could push through the roof.
    front opening. Tighten the two holder screws a little at a time until the plug can't move, then stop: they clamp
    the plug against the shell, so a small gap above the holder's ears is normal.
 3. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x5.
-4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it. Lay the battery cover
+4. Stick the battery to the base with 1 mm foam tape. Keep the tape off the two clip strips between the slots,
+   so they can bend freely. Nothing may press on the battery. Lay the battery cover
    on top of it with thin double-sided tape, under J4.
 5. Check the battery polarity (J2 pin 1 is GND), connect the cables, close the base.
    Jumper plugs on J4 must be pushed fully down, with their wires bent flat and sideways. J2 and J6 need JST PH cables.
