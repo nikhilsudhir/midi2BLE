@@ -13,8 +13,9 @@ keyboard model in `../midi2BLE.f3d`; connector and hole positions come from
 | `base.stl` | flat (as supplied) | 4 / 30% |
 | `plug_holder.stl` | ears down (as supplied) | 4 / 40% |
 | `screen_clamp.stl` | flat (as supplied) | 3 / 30% |
+| `battery_cover.stl` | flat (as supplied) | 3 / 100% |
 
-`midi2BLE_enclosure_all_parts.3mf` holds the four real parts. The STEP file also has
+`midi2BLE_enclosure_all_parts.3mf` holds the five real parts. The STEP file also has
 stand-ins for the board, battery, screen, plug and keyboard.
 
 ## Measure before printing the real parts
@@ -27,13 +28,16 @@ stand-ins for the board, battery, screen, plug and keyboard.
 
 ## Screws
 
-Self-tapping for plastic: 6 x M2.5x10 (base, plug holder), 7 x M2.5x6 (board, screen clamp).
+Self-tapping for plastic: 6 x M2.5x10 (base, plug holder), 7 x M2.5x5 (board, screen clamp).
+Do not use longer screws for the board: they could push through the roof.
 
 ## Assembly
 
 1. Shell roof down. Peel the film off the screen. Put it in its frame, glass to the window and pins to the back wall, then screw on the clamp. Keep the clamp off the screen's ribbon.
-2. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x6.
+2. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x5.
 3. Push the USB-B plug through the front opening, raise the holder around it, slide it forward, screw it.
-4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it.
+4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it. Lay the battery cover
+   on top of it with thin double-sided tape, under J4.
 5. Check the battery polarity (J2 pin 1 is GND), connect the cables, close the base.
+   Jumper plugs on J4 must be pushed fully down, with their wires bent flat and sideways. J2 and J6 need JST PH cables.
 6. Hold the keyboard off the table and slide the enclosure on until the clips click.
