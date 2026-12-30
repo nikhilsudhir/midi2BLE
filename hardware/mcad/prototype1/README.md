@@ -2,7 +2,9 @@
 
 Slides onto the back of an Akai MPK Mini mk3. The USB-B position comes from the
 keyboard model in `../midi2BLE.f3d`; connector and hole positions come from
-`hardware/ecad/midi2BLE.kicad_pcb`. Not yet printed or test-fitted.
+`hardware/ecad/midi2BLE.kicad_pcb`. The first test piece confirmed the USB
+position; its clip was loose, so the clips now sit against the keyboard ridge, measured 14 mm from the back.
+The full enclosure has not been printed yet.
 
 ## Print (PETG, 0.2 mm layers, no supports)
 
