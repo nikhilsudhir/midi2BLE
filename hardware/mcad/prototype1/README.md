@@ -20,8 +20,7 @@ The full enclosure has not been printed yet.
 | `switch_cap.stl` | wide plate down (as supplied) | 3 / 100% |
 
 `midi2BLE_enclosure_all_parts.3mf` holds the six real parts. The STEP file also has
-stand-ins for the board, battery, screen, plug and keyboard. It still shows the older plug holder, which was open at
-the front.
+stand-ins for the board, battery, screen, plug and keyboard.
 
 The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
 Switch symbols are on the back: USB at the end nearest the USB-C port, Bluetooth at the far end.
