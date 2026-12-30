@@ -20,7 +20,8 @@ The full enclosure has not been printed yet.
 | `switch_cap.stl` | wide plate down (as supplied) | 3 / 100% |
 
 `midi2BLE_enclosure_all_parts.3mf` holds the six real parts. The STEP file also has
-stand-ins for the board, battery, screen, plug and keyboard.
+stand-ins for the board, battery, screen, plug and keyboard. It still shows the older plug holder, which was open at
+the front.
 
 The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
 Switch symbols are on the back: USB at the end nearest the USB-C port, Bluetooth at the far end.
@@ -35,6 +36,7 @@ direct sun, where PLA softens.
 | Battery | 93 x 61 x 6.5 mm | 95 x 62 x 7 mm |
 | OLED module | Keyestudio KS0056 V2.0, 36 x 33 mm (measured) | 36.4 x 34 mm |
 | USB-B plug body | 11 x 10 x 25 mm (measured) | must match closely; try it in the holder first |
+| USB-B metal end | 8 x 7.3 mm (USB standard, not measured) | 8.4 mm wide; the holder's front slot is 8.6 mm |
 | USB-B metal showing when fully plugged in | 4 mm (measured) | sets how deep the plug sits |
 
 ## Screws
@@ -45,9 +47,9 @@ Do not use longer screws for the board: they could push through the roof.
 ## Assembly
 
 1. Shell roof down. Peel the film off the screen. Put it in its frame, glass to the window and pins to the back wall, then screw on the clamp. Keep the clamp off the screen's ribbon.
-2. Lay the USB-B plug in the holder, against its back wall. Slide both forward so the metal goes through the
-   front opening. Tighten the two holder screws a little at a time until the plug can't move, then stop: they clamp
-   the plug against the shell, so a small gap above the holder's ears is normal.
+2. Lay the USB-B plug in the holder, with its metal through the front slot and its cable through the back slot. The
+   plastic body sits between the two walls, so it can't slide out either way. Slide both forward so the metal goes
+   through the front opening. Tighten the two holder screws until just snug; a small gap above the holder's ears is normal.
 3. Push the switch cap onto the switch lever, wide plate towards the board. Tilt the board in, parts facing you, so the
    USB-C port and the cap go into the back wall first, then lower the front edge. Four M2.5x5.
 4. Stick the battery to the base with 1 mm foam tape. Keep the tape off the two clip strips between the slots,
