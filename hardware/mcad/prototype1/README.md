@@ -28,7 +28,7 @@ Switch symbols are on the back: USB at the end nearest the USB-C port, Bluetooth
 | Item | Assumed | Limit |
 |---|---|---|
 | Battery | 93 x 61 x 6.5 mm | 95 x 62 x 7 mm |
-| OLED module | Keyestudio KS0056 V2.0, 35.5 x 33.6 mm | 36 x 34 mm |
+| OLED module | Keyestudio KS0056 V2.0, 36 x 33 mm (measured) | 36.4 x 34 mm |
 | USB-B plug body | 11 x 10 x 25 mm (measured) | must match closely; try it in the holder first |
 | USB-B metal showing when fully plugged in | 4 mm (measured) | sets how deep the plug sits |
 
