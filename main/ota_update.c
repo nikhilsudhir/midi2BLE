@@ -257,6 +257,9 @@ static esp_err_t update_post(httpd_req_t *req)
     const char *problem = install(req, buf);
     if (problem) {
         ESP_LOGE(TAG, "%s", problem);
+        // Take in the rest of the file, or the browser reports a lost
+        // connection instead of showing the reason
+        while (httpd_req_recv(req, buf, CHUNK) > 0) { }
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, problem);
         show_network();
         s_busy = false;

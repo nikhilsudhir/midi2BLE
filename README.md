@@ -39,6 +39,7 @@ A custom, battery-powered BLE MIDI adapter with a bespoke PCB and 3D-printed enc
 | **BLE MIDI peripheral** | Apple BLE MIDI spec, appears as a native MIDI port in Audio MIDI Setup |
 | **MIDI panic** | On USB disconnect, sends Note Off + CC 123/120 for every active note on all 16 channels |
 | **Auto-advertising** | Restarts BLE advertising automatically on every disconnect or reboot |
+| **Wi-Fi updates** | Upload new firmware from a browser, with automatic rollback if it fails to start |
 | **OLED display** | SPI-connected display shows mode, BLE status, battery %, and estimated runtime |
 | **Battery management** | LiPo charge (1.0 A), power-path control, ADC-based battery sense, and USB-power detection (charger PGOOD → GPIO5) |
 

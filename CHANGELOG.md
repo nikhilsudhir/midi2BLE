@@ -6,10 +6,17 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+#### Firmware (2.2.0)
+- Firmware updates over Wi-Fi: flip the mode switch 6 times quickly to open the `MIDI2BLE-UPDATE` network, with a new password on the OLED each time and an upload page at `http://192.168.4.1`
+- Automatic rollback if new firmware fails to start, and update mode opens after three crashes in a row
+
 ### Changed
 
 #### Firmware
 - Moving the mode switch now restarts into the new mode by itself (it was only read at startup)
+- Flash layout now has two firmware slots (`partitions.csv`). Boards on the old layout need one wired flash
 
 ---
 

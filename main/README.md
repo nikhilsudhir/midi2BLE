@@ -73,6 +73,32 @@ idf.py -p PORT flash monitor
 
 Target is fixed to `esp32s3` via `sdkconfig.defaults`.
 
+`sdkconfig` is not in git, and an old one overrides new defaults. After pulling changes to `sdkconfig.defaults`, delete it and build again.
+
+---
+
+## Updating over Wi-Fi
+
+1. Raise `PROJECT_VER` in the top-level `CMakeLists.txt`, then run `idf.py build`.
+2. Flip the mode switch **6 times quickly**, pausing less than 0.7 s each time. The screen shows `UPDATE MODE` and a password.
+3. Join the `MIDI2BLE-UPDATE` Wi-Fi network. The password is new each time and only shown on the screen.
+4. Open `http://192.168.4.1`, choose `build/midi2BLE.bin` and select **Install**.
+5. Leave the board powered and untouched for 30 seconds while it restarts and checks itself.
+
+Flip the switch once to leave update mode. It also closes after 10 minutes without an upload.
+
+**If an update goes wrong:** the new version goes into a spare slot, so an interrupted upload changes nothing. Files that are damaged, for another chip or not midi2BLE firmware are refused. New firmware that restarts within its first 20 seconds is rolled back to the previous version. Three crashes in a row open update mode.
+
+### Wired flashing
+
+Needed once on boards with the old single-slot layout, or if update mode can't start. Connect a 3.3 V serial adapter: TX to TP4, RX to TP3, GND to TP2, and leave its 3V3 unconnected. Power the board from USB-C, hold BOOT, tap RST, release BOOT, run `idf.py -p PORT flash`, then tap RST.
+
+An ESP32 board used as the adapter must not be reset by the flash tool. In that case, run this from `build/` instead:
+
+```bash
+python -m esptool --chip esp32s3 -p PORT -b 115200 --before no-reset --after no-reset write-flash @flash_args
+```
+
 ---
 
 ## Dependencies
