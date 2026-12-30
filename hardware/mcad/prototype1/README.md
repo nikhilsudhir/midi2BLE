@@ -18,6 +18,8 @@ keyboard model in `../midi2BLE.f3d`; connector and hole positions come from
 `midi2BLE_enclosure_all_parts.3mf` holds the five real parts. The STEP file also has
 stand-ins for the board, battery, screen, plug and keyboard.
 
+The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
+
 ## Measure before printing the real parts
 
 | Item | Assumed | Limit |
