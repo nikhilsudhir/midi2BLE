@@ -11,6 +11,7 @@ The full enclosure has not been printed yet.
 | File | Bed side | Walls / infill |
 |---|---|---|
 | `print_first_fit_gauge.stl` | as supplied | 3 / 20% |
+| `print_first_screen_gauge.stl` | as supplied | 3 / 20% |
 | `top_shell.stl` | roof down (as supplied) | 3 / 20% |
 | `base.stl` | flat (as supplied) | 4 / 30% |
 | `plug_holder.stl` | ears down (as supplied) | 4 / 40% |
