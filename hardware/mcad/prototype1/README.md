@@ -17,8 +17,9 @@ The full enclosure has not been printed yet.
 | `plug_holder.stl` | ears down (as supplied) | 4 / 40% |
 | `screen_clamp.stl` | flat (as supplied) | 3 / 30% |
 | `battery_cover.stl` | flat (as supplied) | 3 / 100% |
+| `switch_cap.stl` | wide plate down (as supplied) | 3 / 100% |
 
-`midi2BLE_enclosure_all_parts.3mf` holds the five real parts. The STEP file also has
+`midi2BLE_enclosure_all_parts.3mf` holds the six real parts. The STEP file also has
 stand-ins for the board, battery, screen, plug and keyboard.
 
 The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
@@ -47,7 +48,8 @@ Do not use longer screws for the board: they could push through the roof.
 2. Lay the USB-B plug in the holder, against its back wall. Slide both forward so the metal goes through the
    front opening. Tighten the two holder screws a little at a time until the plug can't move, then stop: they clamp
    the plug against the shell, so a small gap above the holder's ears is normal.
-3. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x5.
+3. Push the switch cap onto the switch lever, wide plate towards the board. Tilt the board in, parts facing you, so the
+   USB-C port and the cap go into the back wall first, then lower the front edge. Four M2.5x5.
 4. Stick the battery to the base with 1 mm foam tape. Keep the tape off the two clip strips between the slots,
    so they can bend freely. Nothing may press on the battery. Lay the battery cover
    on top of it with thin double-sided tape, under J4.
