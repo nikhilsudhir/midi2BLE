@@ -1,0 +1,39 @@
+# Prototype 1 enclosure
+
+Slides onto the back of an Akai MPK Mini mk3. The USB-B position comes from the
+keyboard model in `../midi2BLE.f3d`; connector and hole positions come from
+`hardware/ecad/midi2BLE.kicad_pcb`. Not yet printed or test-fitted.
+
+## Print (PETG, 0.2 mm layers, no supports)
+
+| File | Bed side | Walls / infill |
+|---|---|---|
+| `print_first_fit_gauge.stl` | as supplied | 3 / 20% |
+| `top_shell.stl` | roof down (as supplied) | 3 / 20% |
+| `base.stl` | flat (as supplied) | 4 / 30% |
+| `plug_holder.stl` | ears down (as supplied) | 4 / 40% |
+| `screen_clamp.stl` | flat (as supplied) | 3 / 30% |
+
+`midi2BLE_enclosure_all_parts.3mf` holds the four real parts. The STEP file also has
+stand-ins for the board, battery, screen, plug and keyboard.
+
+## Measure before printing the real parts
+
+| Item | Assumed | Limit |
+|---|---|---|
+| Battery | 93 x 61 x 6.5 mm | 95 x 62 x 7 mm |
+| OLED module | 35.4 x 33.5 mm (1.3 inch) | 36 x 34 mm |
+| USB-B plug body | 16 x 14 x 28 mm | must match closely |
+
+## Screws
+
+Self-tapping for plastic: 6 x M2.5x10 (base, plug holder), 6 x M2.5x6 (board, screen clamp).
+
+## Assembly
+
+1. Shell roof down. Put the screen in its frame, glass to the window, and screw on the clamp.
+2. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x6.
+3. Push the USB-B plug through the front opening, raise the holder around it, slide it forward, screw it.
+4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it.
+5. Check the battery polarity (J2 pin 1 is GND), connect the cables, close the base.
+6. Hold the keyboard off the table and slide the enclosure on until the clips click.
