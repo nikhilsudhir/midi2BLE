@@ -19,8 +19,7 @@ keyboard model in `../midi2BLE.f3d`; connector and hole positions come from
 stand-ins for the board, battery, screen, plug and keyboard.
 
 The MIDI2BLE logo is engraved 0.6 mm deep in the roof, from the board silkscreen (`midi2ble_logo.svg`).
-Switch labels are on the back: USB is the end nearest the USB-C port, BLE the far end. This is read from the
-schematic, so confirm it on the screen before printing.
+Switch labels are on the back: USB is the end nearest the USB-C port, BLE the far end.
 
 ## Measure before printing the real parts
 
