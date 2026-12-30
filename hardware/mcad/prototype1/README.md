@@ -29,7 +29,7 @@ Switch symbols are on the back: USB at the end nearest the USB-C port, Bluetooth
 |---|---|---|
 | Battery | 93 x 61 x 6.5 mm | 95 x 62 x 7 mm |
 | OLED module | Keyestudio KS0056 V2.0, 35.5 x 33.6 mm | 36 x 34 mm |
-| USB-B plug body | 16 x 14 mm (assumed) x 25 mm (measured) | width and height must match closely |
+| USB-B plug body | 11 x 10 x 25 mm (measured) | must match closely; try it in the holder first |
 | USB-B metal showing when fully plugged in | 4 mm (measured) | sets how deep the plug sits |
 
 ## Screws
@@ -40,9 +40,10 @@ Do not use longer screws for the board: they could push through the roof.
 ## Assembly
 
 1. Shell roof down. Peel the film off the screen. Put it in its frame, glass to the window and pins to the back wall, then screw on the clamp. Keep the clamp off the screen's ribbon.
-2. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x5.
-3. Push the USB-B plug through the front opening, raise the holder around it with its front rim
-   between the plastic body and the wall, then screw it.
+2. Lay the USB-B plug in the holder, against its back wall. Put a zip tie (up to 3.6 mm wide) over the plug,
+   through the two slots and the groove below, with its head on top. Pull it tight and trim it.
+   Slide the holder forward so the metal goes through the front opening, then screw it on.
+3. Slide the board in, parts facing you, USB-C into the back wall. Four M2.5x5.
 4. Stick the battery to the base with 1 mm foam tape that also covers the clip slots. Nothing may press on it. Lay the battery cover
    on top of it with thin double-sided tape, under J4.
 5. Check the battery polarity (J2 pin 1 is GND), connect the cables, close the base.
