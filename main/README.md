@@ -81,7 +81,7 @@ Target is fixed to `esp32s3` via `sdkconfig.defaults`.
 
 1. Raise `PROJECT_VER` in the top-level `CMakeLists.txt`, then run `idf.py build`.
 2. Flip the mode switch **6 times quickly**, pausing less than 0.7 s each time. The screen shows `UPDATE MODE` and a password.
-3. Join the `MIDI2BLE-UPDATE` Wi-Fi network. The password is new each time and only shown on the screen.
+3. Join the `MIDI2BLE-UPDATE` Wi-Fi network. The password is random but stays the same for each board, and is only shown on the screen. Erasing the whole flash makes a new one.
 4. Open `http://192.168.4.1`, choose `build/midi2BLE.bin` and select **Install**.
 5. Leave the board powered and untouched for 30 seconds while it restarts and checks itself.
 

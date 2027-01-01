@@ -2,8 +2,9 @@
  * Firmware updates over Wi-Fi.
  *
  * Update mode is a separate boot path: BLE and USB are not started. The ESP32
- * opens its own Wi-Fi network with a new random password each time, shown only
- * on the OLED, and serves a page where a firmware .bin can be uploaded.
+ * opens its own Wi-Fi network and serves a page where a firmware .bin can be
+ * uploaded. The password is random, made once per board, kept in NVS and shown
+ * only on the OLED.
  *
  * The new image goes into the unused app slot and is checked before it is
  * selected. If it then fails to start, the bootloader returns to the old one.
@@ -30,6 +31,7 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
 
 #define TAG              "OTA"
 #define AP_SSID          "MIDI2BLE-UPDATE"
@@ -146,7 +148,7 @@ static void show_network(void)
 {
     char pass[22], ver[22];
     snprintf(pass, sizeof(pass), "PASS: %s", s_pass);
-    snprintf(ver, sizeof(ver), "NOW: %.15s", esp_app_get_description()->version);
+    snprintf(ver, sizeof(ver), "VERSION: %.12s", esp_app_get_description()->version);
     const char *lines[] = {
         "UPDATE MODE", "WIFI: " AP_SSID, pass, "",
         "OPEN 192.168.4.1", ver, "", "FLIP SWITCH TO EXIT",
@@ -287,6 +289,24 @@ static void make_password(void)
     s_pass[PASS_LEN] = '\0';
 }
 
+/** Use this board's saved password. The first time, make one and save it. */
+static void load_password(void)
+{
+    nvs_handle_t nvs;
+    if (nvs_open("ota", NVS_READWRITE, &nvs) != ESP_OK) {
+        make_password();            // still works, but only for this session
+        return;
+    }
+    size_t size = sizeof(s_pass);
+    if (nvs_get_str(nvs, "pass", s_pass, &size) != ESP_OK || strlen(s_pass) != PASS_LEN) {
+        make_password();
+        if (nvs_set_str(nvs, "pass", s_pass) != ESP_OK || nvs_commit(nvs) != ESP_OK) {
+            ESP_LOGW(TAG, "Could not save the password");
+        }
+    }
+    nvs_close(nvs);
+}
+
 static void start_wifi(void)
 {
     ESP_ERROR_CHECK(esp_netif_init());
@@ -324,7 +344,7 @@ static void start_server(void)
 void ota_run(void)
 {
     ESP_LOGI(TAG, "Update mode");
-    make_password();
+    load_password();
     start_wifi();
     start_server();
     // Reaching this point means this firmware can be updated again
