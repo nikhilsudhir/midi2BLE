@@ -31,6 +31,7 @@ void battery_init(void);
 /**
  * Return the estimated battery charge as a percentage (0–100).
  * Based on the LiPo discharge curve linearised between BATT_EMPTY_MV
- * and BATT_FULL_MV.
+ * and BATT_FULL_MV, and averaged so it doesn't flicker.
+ * Call about once a second, from one task only.
  */
 uint8_t battery_get_percent(void);

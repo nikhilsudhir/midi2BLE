@@ -1,4 +1,5 @@
 #include "battery.h"
+#include "mode_manager.h"
 
 #include "esp_log.h"
 #include "esp_adc/adc_oneshot.h"
@@ -61,6 +62,43 @@ void battery_init(void)
     }
 }
 
+/**
+ * Steady the percentage. Averages about 30 readings, then lets the number move
+ * only the expected way: down on battery, up on USB power. It goes the other way
+ * only for a clear change. Plugging in or unplugging starts again, because the
+ * battery voltage jumps then.
+ */
+static uint8_t smooth_percent(int batt_mv, bool usb)
+{
+#define AVERAGE_READINGS  30
+#define SETTLE_READINGS   5
+#define WRONG_WAY_PCT     5
+    static float avg_mv = 0;
+    static int   count = 0;
+    static bool  last_usb = false;
+    static int   shown = 0;
+
+    if (usb != last_usb) count = 0;
+    last_usb = usb;
+    if (count < AVERAGE_READINGS) count++;
+    if (count == 1) avg_mv = batt_mv;
+    avg_mv += (batt_mv - avg_mv) / count;
+
+    float pct = (avg_mv - BATT_EMPTY_MV) * 100.0f / (BATT_FULL_MV - BATT_EMPTY_MV);
+    if (pct > 100) pct = 100;
+    if (pct < 0)   pct = 0;
+
+    float up = pct - shown;
+    float expected = usb ? up : -up;
+    if (count <= SETTLE_READINGS || expected >= 1 || expected <= -WRONG_WAY_PCT) {
+        shown = (int)(pct + 0.5f);
+    }
+    return (uint8_t)shown;
+#undef AVERAGE_READINGS
+#undef SETTLE_READINGS
+#undef WRONG_WAY_PCT
+}
+
 uint8_t battery_get_percent(void)
 {
     if (!s_adc) return 0;
@@ -86,8 +124,5 @@ uint8_t battery_get_percent(void)
     // Scale back up through the resistor divider and apply ADC offset correction
     int batt_mv = voltage_mv * BATT_VOLTAGE_DIVIDER_RATIO + BATT_CAL_OFFSET_MV;
 
-    if (batt_mv >= BATT_FULL_MV)  return 100;
-    if (batt_mv <= BATT_EMPTY_MV) return 0;
-    return (uint8_t)((batt_mv - BATT_EMPTY_MV) * 100 /
-                     (BATT_FULL_MV - BATT_EMPTY_MV));
+    return smooth_percent(batt_mv, mode_manager_usb_power_present());
 }

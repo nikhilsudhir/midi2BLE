@@ -236,47 +236,102 @@ static void fb_str_center(int page, const char *str)
     fb_str(page, x, str);
 }
 
-/** Draw a battery bar on the given page: "BAT: [====    ]" */
-static void fb_battery_bar(int page)
+/** Draw a string that ends just before pixel column right. */
+static void fb_str_right(int page, int right, const char *str)
 {
-#define BAR_CELLS  10
-    char buf[22] = "BAT: [          ]";
-    int filled = (s_bat_pct * BAR_CELLS) / 100;
-    for (int i = 0; i < filled && i < BAR_CELLS; i++) {
-        buf[6 + i] = '=';
+    fb_str(page, right - (int)strlen(str) * CHAR_W, str);
+}
+
+/** Draw a label on the left of the page and its value on the right. */
+static void fb_row(int page, const char *label, const char *value)
+{
+    fb_str(page, 0, label);
+    fb_str_right(page, SSD1306_WIDTH, value);
+}
+
+/** Draw an 18 px wide battery icon, filled to match the charge. */
+static void fb_battery_icon(int page, int x)
+{
+    int filled = (s_bat_pct * 12) / 100;            // 12 columns inside
+    if (filled > 12) filled = 12;
+    for (int c = 0; c < 16; c++) {
+        s_fb[page][x + c] = (c == 0 || c == 15) ? 0x7F : 0x41;   // outline
     }
-    fb_str_center(page, buf);
-#undef BAR_CELLS
+    for (int c = 0; c < filled; c++) {
+        s_fb[page][x + 2 + c] |= 0x1C;              // charge level
+    }
+    s_fb[page][x + 16] = 0x1C;                      // battery tip
+    s_fb[page][x + 17] = 0x1C;
 }
 
 // ---------------------------------------------------------------------------
 // Screen compositions
 // ---------------------------------------------------------------------------
 
-static void compose_wireless(void)
-{
-    fb_str_center(0, "MIDI2BLE - BLE");
-    fb_str_center(1, s_ble_conn ? "BLE: CONNECTED" : "BLE: SEARCHING");
+#define BATTERY_MAH  4000   // battery capacity
+#define PLAYING_MA   250    // estimated average draw in wireless mode
+#define CHARGE_MA    1000   // charge current, set by R3
+#define TOP_UP_MIN   45     // charging slows down near full
 
-    fb_battery_bar(6);
+/** Top line (name, percentage, battery icon) with a rule under it. */
+static void compose_header(void)
+{
     char pct[8];
     snprintf(pct, sizeof(pct), "%d%%", s_bat_pct);
-    fb_str_center(7, pct);
+    fb_str(0, 0, "MIDI2BLE");
+    fb_str_right(0, 108, pct);
+    fb_battery_icon(0, 110);
+    memset(s_fb[1], 0x04, SSD1306_WIDTH);
+}
+
+/** Write a rough duration such as "~5 HR" or "~40 MIN". */
+static void format_time(char *buf, size_t size, int mins)
+{
+    if (mins >= 60) {
+        snprintf(buf, size, "~%d HR", (mins + 30) / 60);
+    } else {
+        snprintf(buf, size, "~%d MIN", mins / 10 * 10);
+    }
+}
+
+/** Charging state and time to full. Used in both modes on USB power. */
+static void compose_charging(void)
+{
+    if (s_bat_pct >= 100) {
+        fb_row(5, "BATTERY", "FULL");
+        return;
+    }
+    char left[16];
+    int mins = (100 - s_bat_pct) * BATTERY_MAH * 60 / 100 / CHARGE_MA + TOP_UP_MIN;
+    format_time(left, sizeof(left), mins);
+    fb_row(5, "BATTERY", "CHARGING");
+    fb_row(7, "FULL IN", left);
+}
+
+static void compose_wireless(void)
+{
+    compose_header();
+    fb_row(3, "BLUETOOTH", s_ble_conn ? "CONNECTED" : "SEARCHING");
+
+    if (mode_manager_usb_power_present()) {
+        compose_charging();
+        return;
+    }
+    char left[16];
+    int mins = s_bat_pct * BATTERY_MAH * 60 / 100 / PLAYING_MA;
+    format_time(left, sizeof(left), mins);
+    fb_row(5, "TIME LEFT", left);
 }
 
 static void compose_passthrough(void)
 {
-    fb_str_center(0, "MIDI2BLE - WIRED");
-    fb_str_center(1, s_usb_conn ? "USB: CONNECTED" : "USB: NOT CONNECTED");
-
-    if (s_usb_conn && s_usb_name[0]) {
-        fb_str_center(5, s_usb_name);
+    compose_header();
+    fb_row(3, "MODE", "WIRED");
+    if (s_usb_conn) {
+        compose_charging();
+    } else {
+        fb_row(5, "USB POWER", "OFF");
     }
-
-    fb_battery_bar(6);
-    char pct[8];
-    snprintf(pct, sizeof(pct), "%d%%", s_bat_pct);
-    fb_str_center(7, pct);
 }
 
 // ---------------------------------------------------------------------------
@@ -292,8 +347,8 @@ static void ssd1306_init_panel(void)
         0xD3, 0x00,  // Display offset: 0
         0x40,        // Display start line: 0
         0xAD, 0x8B,  // Charge pump: enable (SH1106)
-        0xA0,        // Segment remap: col 0 → SEG0 (flipped horizontally)
-        0xC0,        // COM scan direction: normal (flipped vertically)
+        0xA1,        // Segment remap: reversed (screen rotated 180°)
+        0xC8,        // COM scan direction: reversed (screen rotated 180°)
         0xDA, 0x12,  // COM pin config: alternative, no remap
                      // Change to 0x02 if display is vertically misaligned
         0x81, 0xCF,  // Contrast: 0xCF

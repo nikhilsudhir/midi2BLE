@@ -6,15 +6,22 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+#### Firmware (2.9.0)
+- Missing and stuck notes when several keys were played together over Bluetooth. Eight USB reads are now kept waiting, USB runs on its own core, notes are queued and retried, and each Note Off is sent twice
+- Battery percentage no longer flickers: readings are averaged, and it only falls on battery and rises on USB power
+
 ### Added
 
 #### Firmware (2.2.0)
-- Firmware updates over Wi-Fi: flip the mode switch 6 times quickly to open the `MIDI2BLE-UPDATE` network, with a new password on the OLED each time and an upload page at `http://192.168.4.1`
+- Firmware updates over Wi-Fi: flip the mode switch 6 times quickly to open the `MIDI2BLE-UPDATE` network, with a password shown on the OLED (random, made once per board) and an upload page at `http://192.168.4.1`
 - Automatic rollback if new firmware fails to start, and update mode opens after three crashes in a row
 
 ### Changed
 
 #### Firmware
+- New status screen, rotated 180°: battery icon and percentage, time left on battery, and charging state with time to full on USB power. Times are estimates, not yet measured
 - Moving the mode switch now restarts into the new mode by itself (it was only read at startup)
 - Flash layout now has two firmware slots (`partitions.csv`). Boards on the old layout need one wired flash
 
