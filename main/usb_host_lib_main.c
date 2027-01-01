@@ -10,8 +10,10 @@
 #include "ble_midi.h"
 #include "ota_update.h"
 
-#define HOST_LIB_TASK_PRIORITY  2
-#define CLASS_TASK_PRIORITY     3
+// USB runs on core 1, away from Bluetooth on core 0
+#define USB_CORE                1
+#define HOST_LIB_TASK_PRIORITY  10
+#define CLASS_TASK_PRIORITY     11
 #define OLED_TASK_PRIORITY      1
 
 extern void class_driver_task(void *arg);
@@ -166,19 +168,19 @@ void app_main(void)
                                      4096,
                                      xTaskGetCurrentTaskHandle(),
                                      HOST_LIB_TASK_PRIORITY,
-                                     NULL, 0);
+                                     NULL, USB_CORE);
         assert(ok == pdTRUE);
 
         // Wait for USB host to be installed before spawning the class driver
         ulTaskNotifyTake(false, pdMS_TO_TICKS(1000));
 
-        // Class driver task (large stack — BLE notify runs in this context)
+        // Class driver task
         ok = xTaskCreatePinnedToCore(class_driver_task,
                                      "class",
                                      10 * 1024,
                                      NULL,
                                      CLASS_TASK_PRIORITY,
-                                     NULL, 0);
+                                     NULL, USB_CORE);
         assert(ok == pdTRUE);
 
     } else {

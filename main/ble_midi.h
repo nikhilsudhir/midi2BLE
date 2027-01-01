@@ -8,7 +8,7 @@
 void ble_midi_init(void);
 
 /**
- * Send 1–3 raw MIDI bytes as a BLE MIDI notification.
+ * Queue 1–3 raw MIDI bytes to be sent over BLE MIDI, in order.
  * No-ops if no host is connected.
  */
 void ble_midi_send(const uint8_t *midi_bytes, int len);

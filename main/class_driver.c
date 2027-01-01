@@ -21,6 +21,7 @@ typedef enum {
 } action_t;
 
 #define DEV_MAX_COUNT           128
+#define MIDI_TRANSFERS          8   // reads kept waiting, so the keyboard never has to hold data back
 
 typedef struct {
     usb_host_client_handle_t client_hdl;
@@ -30,7 +31,7 @@ typedef struct {
     struct {
         uint8_t intf_num;
         uint8_t ep_addr;
-        usb_transfer_t *transfer;
+        usb_transfer_t *transfers[MIDI_TRANSFERS];
         bool claimed;
         bool cancelling;
     } midi;
@@ -173,7 +174,8 @@ static void midi_transfer_cb(usb_transfer_t *transfer)
             if (data[i] == 0 && data[i+1] == 0 && data[i+2] == 0 && data[i+3] == 0) {
                 continue;
             }
-            ESP_LOGI("MIDI", "%02X %02X %02X %02X",
+            // Debug only: printing every event is slow enough to miss some
+            ESP_LOGD("MIDI", "%02X %02X %02X %02X",
                      data[i], data[i+1], data[i+2], data[i+3]);
 
             // Convert USB MIDI packet to raw MIDI bytes and send over BLE
@@ -198,8 +200,13 @@ static void midi_transfer_cb(usb_transfer_t *transfer)
                 }
             }
         }
+    } else if (transfer->status == USB_TRANSFER_STATUS_NO_DEVICE ||
+               transfer->status == USB_TRANSFER_STATUS_CANCELED) {
+        return;     // unplugged: action_close_dev() frees the transfers
     } else {
         ESP_LOGW("MIDI", "Transfer status %d", transfer->status);
+        // An error halts the endpoint, so start it again
+        usb_host_endpoint_clear(transfer->device_handle, transfer->bEndpointAddress);
     }
 
     // Don't resubmit if device is closing
@@ -214,8 +221,8 @@ static void midi_transfer_cb(usb_transfer_t *transfer)
 }
 
 /**
- * Claim the MIDI Streaming interface, allocate a transfer, and kick off the
- * first read.  Called after the config descriptor has been printed.
+ * Claim the MIDI Streaming interface, allocate the transfers, and kick off the
+ * first reads.  Called after the config descriptor has been printed.
  */
 static void action_claim_midi_intf(usb_device_t *device_obj)
 {
@@ -238,25 +245,25 @@ static void action_claim_midi_intf(usb_device_t *device_obj)
     device_obj->midi.claimed    = true;
     device_obj->midi.cancelling = false;
 
-    err = usb_host_transfer_alloc(MIDI_TRANSFER_SIZE, 0, &device_obj->midi.transfer);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Transfer alloc failed: %s", esp_err_to_name(err));
-        usb_host_interface_release(device_obj->client_hdl, device_obj->dev_hdl, intf_num);
-        device_obj->midi.claimed = false;
-        return;
-    }
+    for (int i = 0; i < MIDI_TRANSFERS; i++) {
+        usb_transfer_t *xfer = NULL;
+        err = usb_host_transfer_alloc(MIDI_TRANSFER_SIZE, 0, &xfer);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Transfer alloc failed: %s", esp_err_to_name(err));
+            break;      // carry on with the ones we have
+        }
+        device_obj->midi.transfers[i] = xfer;
+        xfer->device_handle    = device_obj->dev_hdl;
+        xfer->bEndpointAddress = ep_addr;
+        xfer->callback         = midi_transfer_cb;
+        xfer->context          = device_obj;
+        xfer->num_bytes        = MIDI_TRANSFER_SIZE;
+        xfer->timeout_ms       = 0;  // no timeout for IN transfers
 
-    usb_transfer_t *xfer   = device_obj->midi.transfer;
-    xfer->device_handle    = device_obj->dev_hdl;
-    xfer->bEndpointAddress = ep_addr;
-    xfer->callback         = midi_transfer_cb;
-    xfer->context          = device_obj;
-    xfer->num_bytes        = MIDI_TRANSFER_SIZE;
-    xfer->timeout_ms       = 0;  // no timeout for IN transfers
-
-    err = usb_host_transfer_submit(xfer);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Initial transfer submit failed: %s", esp_err_to_name(err));
+        err = usb_host_transfer_submit(xfer);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Initial transfer submit failed: %s", esp_err_to_name(err));
+        }
     }
 }
 
@@ -341,9 +348,11 @@ static void action_close_dev(usb_device_t *device_obj)
                                    device_obj->dev_hdl,
                                    device_obj->midi.intf_num);
         device_obj->midi.claimed = false;
-        if (device_obj->midi.transfer) {
-            usb_host_transfer_free(device_obj->midi.transfer);
-            device_obj->midi.transfer = NULL;
+        for (int i = 0; i < MIDI_TRANSFERS; i++) {
+            if (device_obj->midi.transfers[i]) {
+                usb_host_transfer_free(device_obj->midi.transfers[i]);
+                device_obj->midi.transfers[i] = NULL;
+            }
         }
     }
     ESP_ERROR_CHECK(usb_host_device_close(device_obj->client_hdl, device_obj->dev_hdl));

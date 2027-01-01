@@ -14,6 +14,9 @@
 #include <string.h>
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
 #include "host/ble_hs.h"
@@ -39,7 +42,7 @@ static const ble_uuid128_t midi_chr_uuid = BLE_UUID128_INIT(
 );
 
 static uint16_t s_midi_chr_handle = 0;
-static uint16_t s_conn_handle     = BLE_HS_CONN_HANDLE_NONE;
+static volatile uint16_t s_conn_handle = BLE_HS_CONN_HANDLE_NONE;
 
 /* ---- GATT ---- */
 
@@ -168,10 +171,133 @@ static void nimble_host_task(void *param)
     nimble_port_freertos_deinit();
 }
 
+/* ---- Sending ----
+ * Messages are queued, and one task sends them. Notes played together share a
+ * packet, and a packet is retried while the BLE stack is out of buffers, so a
+ * Note Off isn't lost. Each Note Off is also sent once more shortly afterwards,
+ * unless the key is down again. A repeated Note Off does nothing if the first
+ * one arrived.
+ */
+
+#define QUEUE_LEN      128
+#define MAX_PACKET     128
+#define MAX_REPEATS    32
+#define REPEAT_MS      40
+#define RETRY_LIMIT_MS 2000
+
+typedef struct {
+    uint8_t len;
+    uint8_t bytes[3];
+} midi_msg_t;
+
+typedef struct {
+    uint8_t status, note;
+    int64_t due_ms;
+} repeat_t;
+
+static QueueHandle_t s_queue = NULL;
+
+// Used only by send_task
+static bool     s_held[16][128];
+static repeat_t s_repeats[MAX_REPEATS];     // oldest first
+static int      s_repeat_count = 0;
+
+static int64_t now_ms(void)
+{
+    return esp_timer_get_time() / 1000;
+}
+
+/** Note which keys are down, and plan a repeat for each Note Off. */
+static void track_note(const midi_msg_t *m)
+{
+    uint8_t type = m->bytes[0] & 0xF0;
+    if (m->len != 3 || (type != 0x80 && type != 0x90)) return;
+    uint8_t ch = m->bytes[0] & 0x0F, note = m->bytes[1] & 0x7F;
+    bool on = type == 0x90 && m->bytes[2] > 0;
+    s_held[ch][note] = on;
+    if (!on && s_repeat_count < MAX_REPEATS) {
+        s_repeats[s_repeat_count++] = (repeat_t){ 0x80 | ch, note, now_ms() + REPEAT_MS };
+    }
+}
+
+/** Add one message, with its timestamp byte, to the packet. */
+static int append(uint8_t *pkt, int len, uint8_t ts_low, const uint8_t *bytes, int n)
+{
+    pkt[len++] = 0x80 | ts_low;
+    memcpy(&pkt[len], bytes, n);
+    return len + n;
+}
+
+static void transmit(const uint8_t *pkt, int len)
+{
+    int64_t give_up = now_ms() + RETRY_LIMIT_MS;
+    while (s_conn_handle != BLE_HS_CONN_HANDLE_NONE) {
+        struct os_mbuf *om = ble_hs_mbuf_from_flat(pkt, len);
+        int rc = om ? ble_gatts_notify_custom(s_conn_handle, s_midi_chr_handle, om)
+                    : BLE_HS_ENOMEM;
+        if (rc == 0) return;
+        if ((rc != BLE_HS_ENOMEM && rc != BLE_HS_EBUSY) || now_ms() > give_up) {
+            ESP_LOGW(TAG, "notify failed: %d", rc);
+            return;
+        }
+        vTaskDelay(1);
+    }
+}
+
+static void send_task(void *arg)
+{
+    while (1) {
+        TickType_t wait = portMAX_DELAY;
+        if (s_repeat_count > 0) {
+            int64_t left = s_repeats[0].due_ms - now_ms();
+            wait = left > 0 ? pdMS_TO_TICKS(left) + 1 : 0;
+        }
+        midi_msg_t m;
+        bool got = xQueueReceive(s_queue, &m, wait) == pdTRUE;
+
+        uint16_t conn = s_conn_handle;
+        if (conn == BLE_HS_CONN_HANDLE_NONE) {
+            memset(s_held, 0, sizeof(s_held));
+            s_repeat_count = 0;
+            continue;
+        }
+
+        /* BLE MIDI packet: [header] then [timestamp][midi bytes] per message */
+        uint16_t ts = (uint16_t)(now_ms() & 0x1FFF);
+        uint8_t  ts_low = ts & 0x7F;
+        uint8_t  pkt[MAX_PACKET];
+        int room = (int)ble_att_mtu(conn) - 3;
+        if (room < 20) room = 20;
+        if (room > MAX_PACKET) room = MAX_PACKET;
+        int len = 1;
+        pkt[0] = 0x80 | ((ts >> 7) & 0x3F);
+
+        while (got) {
+            track_note(&m);
+            len = append(pkt, len, ts_low, m.bytes, m.len);
+            got = len + 4 <= room && xQueueReceive(s_queue, &m, 0) == pdTRUE;
+        }
+        while (s_repeat_count > 0 && len + 4 <= room && s_repeats[0].due_ms <= now_ms()) {
+            repeat_t rep = s_repeats[0];
+            s_repeat_count--;
+            memmove(&s_repeats[0], &s_repeats[1], s_repeat_count * sizeof(repeat_t));
+            if (!s_held[rep.status & 0x0F][rep.note]) {
+                len = append(pkt, len, ts_low, (uint8_t[]){ rep.status, rep.note, 0 }, 3);
+            }
+        }
+        if (len > 1) transmit(pkt, len);
+    }
+}
+
 /* ---- Public API ---- */
 
 void ble_midi_init(void)
 {
+    s_queue = xQueueCreate(QUEUE_LEN, sizeof(midi_msg_t));
+    assert(s_queue);
+    BaseType_t ok = xTaskCreate(send_task, "ble_midi_tx", 4096, NULL, 4, NULL);
+    assert(ok == pdTRUE);
+
     // NVS is initialised in app_main before this function is called.
     esp_err_t ret = nimble_port_init();
     if (ret != ESP_OK) {
@@ -199,28 +325,12 @@ void ble_midi_init(void)
 
 void ble_midi_send(const uint8_t *midi_bytes, int len)
 {
-    if (s_conn_handle == BLE_HS_CONN_HANDLE_NONE || len <= 0 || len > 3) {
+    if (!s_queue || s_conn_handle == BLE_HS_CONN_HANDLE_NONE || len <= 0 || len > 3) {
         return;
     }
-
-    /* BLE MIDI packet: [header][timestamp_low][midi byte 0..n] */
-    uint16_t ts     = (uint16_t)((esp_timer_get_time() / 1000) & 0x1FFF);
-    uint8_t ts_high = (ts >> 7) & 0x3F;
-    uint8_t ts_low  = ts & 0x7F;
-
-    uint8_t pkt[2 + 3];
-    pkt[0] = 0x80 | ts_high;
-    pkt[1] = 0x80 | ts_low;
-    memcpy(&pkt[2], midi_bytes, len);
-
-    struct os_mbuf *om = ble_hs_mbuf_from_flat(pkt, 2 + len);
-    if (!om) {
-        ESP_LOGE(TAG, "mbuf alloc failed");
-        return;
-    }
-
-    int rc = ble_gatts_notify_custom(s_conn_handle, s_midi_chr_handle, om);
-    if (rc != 0) {
-        ESP_LOGW(TAG, "notify failed: %d", rc);
+    midi_msg_t m = { .len = (uint8_t)len };
+    memcpy(m.bytes, midi_bytes, len);
+    if (xQueueSend(s_queue, &m, pdMS_TO_TICKS(100)) != pdTRUE) {
+        ESP_LOGW(TAG, "Send queue full, message dropped");
     }
 }
